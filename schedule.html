@@ -595,9 +595,11 @@ function formatError(code){
     case 'spam_check_failed': return 'The spam check failed. Please try again.';
     case 'busy': return 'The scheduler is briefly busy — please try again in a moment.';
     case 'validation_error': return 'Some of the information looks invalid. Please re-check.';
+    case 'too_many_pending': return "I already have several requests waiting on me — please email me directly and we'll find a time.";
     default: return 'Something went wrong on our end. Please try again, or email me directly.';
   }
 }
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function showSuccess(json, who){
   document.getElementById('step-form').hidden = true;
   document.getElementById('step-success').hidden = false;
@@ -612,8 +614,8 @@ function showSuccess(json, who){
     document.getElementById('successHeading').textContent = 'Request sent for ' + visitorFmt + '.';
     var campus = who.location === 'campus';
     document.getElementById('successDetail').innerHTML =
-      'Thanks' + (firstName ? ', ' + firstName : '') + " — I'll review your request and email a confirmation to " +
-      '<strong>' + who.email + '</strong>, usually within a day' +
+      'Thanks' + (firstName ? ', ' + escHtml(firstName) : '') + " — I'll review your request and email a confirmation to " +
+      '<strong>' + escHtml(who.email) + '</strong>, usually within a day' +
       (campus
         ? ", with directions to my office (Rockwell Hall 237)."
         : ', with the Google Meet link.') +
@@ -623,7 +625,7 @@ function showSuccess(json, who){
       '<a href="mailto:devin.stein@colostate.edu?subject=Meeting request" style="color:var(--turquoise); text-decoration:none; border-bottom:1px solid color-mix(in srgb, var(--turquoise) 40%, transparent);">email me</a> directly.';
   } else {
     document.getElementById('successHeading').textContent = "You're booked for " + visitorFmt + '.';
-    var detail = 'A confirmation email and calendar invite are on their way to <strong>' + who.email + '</strong>.';
+    var detail = 'A confirmation email and calendar invite are on their way to <strong>' + escHtml(who.email) + '</strong>.';
     if (json.meet_url) detail += ' Your Google Meet link: <a href="' + json.meet_url + '" target="_blank" rel="noopener" style="color:var(--turquoise);">' + json.meet_url + '</a>.';
     document.getElementById('successDetail').innerHTML = detail;
     if (json.cancel_url){

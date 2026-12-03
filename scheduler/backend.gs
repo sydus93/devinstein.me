@@ -58,6 +58,11 @@ const CONFIG = {
   HORIZON_DAYS: 56,                      // ~2 months of bookable window
   MIN_LEAD_HOURS: 4,
   PENDING_TTL_HOURS: 48,                 // unanswered requests auto-expire after this
+  // Abuse caps: each booking emails the address it was given from Devin's Gmail
+  // and holds a slot, so a Turnstile-solving bot could otherwise fill the calendar
+  // and burn the daily Gmail quota (which also silences Devin's own notifications).
+  MAX_PENDING_TOTAL: 20,
+  MAX_PENDING_PER_EMAIL: 2,
   // Active Web App /exec URL — used to build cancel/approve/decline links in emails.
   // Stays constant across "New version" redeploys of the same deployment.
   WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbwb3Sq3wgiCI_u5Of6lHH_zAtyJszipDh0iA3YU_-Cpi93uQLXEP-ospVvKBoKmzAVxBA/exec',
@@ -207,7 +212,13 @@ function handleBook(params) {
   if (!turnstileOk) return {ok: false, error: 'spam_check_failed'};
 
   // 2. Validate inputs. Purpose is required — it's the context Devin uses to approve/decline.
-  const {name, email, purpose, start, end, visitor_tz} = params;
+  // Every one of these lands in an email or calendar entry, so strip control
+  // characters (no header/line injection) and cap lengths.
+  const name = cleanText(params.name, 100);
+  const email = cleanText(params.email, 254);
+  const purpose = cleanText(params.purpose, 2000, true);
+  const {start, end} = params;
+  const visitor_tz = /^[A-Za-z0-9_+\-\/]{1,64}$/.test(params.visitor_tz || '') ? params.visitor_tz : '';
   if (!name || !email || !purpose || !start || !end) return {ok: false, error: 'validation_error'};
   const locChoice = normalizeLocationChoice(params.location);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return {ok: false, error: 'validation_error'};
@@ -229,6 +240,8 @@ function handleBook(params) {
   }
   let event;
   try {
+    const capErr = pendingCapError(email);
+    if (capErr) return {ok: false, error: capErr};
     if (!isSlotBookable({start: startDate, end: endDate})) return {ok: false, error: 'slot_taken'};
     event = createPendingHold({name, email, purpose, startDate, endDate, visitor_tz, locChoice});
   } catch (err) {
@@ -248,6 +261,40 @@ function handleBook(params) {
   }
 
   return {ok: true, status: 'pending', event_id: event.id, location: locChoice};
+}
+
+// Drops control characters (keeping newlines only where allowed), trims, caps length.
+function cleanText(v, maxLen, allowNewlines) {
+  const re = allowNewlines ? /[\u0000-\u0009\u000B-\u001F\u007F\u2028\u2029]/g : /[\u0000-\u001F\u007F\u2028\u2029]/g;
+  return String(v || '').replace(re, ' ').trim().substring(0, maxLen);
+}
+
+// Greeting-safe first name for emails sent to a visitor-supplied address: letters,
+// apostrophes and hyphens only, so the name field can't smuggle a URL or a sentence
+// into a message that goes out from Devin's Gmail.
+function greetName(name) {
+  const first = String(name || '').trim().split(/\s+/)[0].replace(/[^\p{L}\p{M}'’\-]/gu, '').substring(0, 30);
+  return first || 'there';
+}
+
+// Returns an error code if accepting another pending hold would exceed the abuse
+// caps, else ''. Call inside the script lock.
+function pendingCapError(email) {
+  const now = new Date();
+  const resp = Calendar.Events.list(CONFIG.CALENDAR_ID, {
+    privateExtendedProperty: 'bookingState=pending',
+    showDeleted: false,
+    maxResults: 250,
+    timeMin: now.toISOString(),
+    timeMax: new Date(now.getTime() + (CONFIG.HORIZON_DAYS + 1) * 86400 * 1000).toISOString(),
+  });
+  const items = resp.items || [];
+  if (items.length >= CONFIG.MAX_PENDING_TOTAL) return 'too_many_pending';
+  const mine = items.filter(ev => {
+    const p = (ev.extendedProperties && ev.extendedProperties.private) || {};
+    return String(p.vEmail || '').toLowerCase() === email.toLowerCase();
+  });
+  return mine.length >= CONFIG.MAX_PENDING_PER_EMAIL ? 'too_many_pending' : '';
 }
 
 // ─── SLOT LOGIC ─────────────────────────────────────────────────────
@@ -388,7 +435,7 @@ function sendVisitorPending({name, email, startDate, endDate, visitor_tz, locCho
   const mtTime = Utilities.formatDate(startDate, CONFIG.WORK_TZ, "h:mm a z");
   const subject = `Office-hours request received — ${Utilities.formatDate(startDate, visitor_tz || 'UTC', "MMM d, h:mm a")}`;
   const body = [
-    `Hi ${name.split(' ')[0]},`,
+    `Hi ${greetName(name)},`,
     '',
     `Thanks for the request. I've held ${visitorTime} (${mtTime}, Mountain Time) for office hours.`,
     '',
@@ -452,7 +499,7 @@ function sendVisitorConfirmation({name, email, startDate, endDate, visitor_tz, m
   const mtTime = Utilities.formatDate(startDate, CONFIG.WORK_TZ, "h:mm a z");
   const subject = `Office hours confirmed — ${Utilities.formatDate(startDate, visitor_tz || 'UTC', "MMM d, h:mm a")}`;
   const body = [
-    `Hi ${name.split(' ')[0]},`,
+    `Hi ${greetName(name)},`,
     '',
     `You're confirmed for office hours with Devin Stein on ${visitorTime} (${mtTime}, Mountain Time).`,
     '',
@@ -477,7 +524,7 @@ function sendVisitorDecline({name, email, startDate, visitor_tz}) {
   const visitorTime = Utilities.formatDate(startDate, visitor_tz || 'UTC', "EEEE, MMMM d 'at' h:mm a");
   const subject = `Office hours — couldn't confirm ${Utilities.formatDate(startDate, visitor_tz || 'UTC', "MMM d")}`;
   const body = [
-    `Hi ${name.split(' ')[0]},`,
+    `Hi ${greetName(name)},`,
     '',
     `Thanks for reaching out. I'm not able to confirm office hours for ${visitorTime}, so I've released that hold.`,
     '',
@@ -494,7 +541,7 @@ function sendVisitorDecline({name, email, startDate, visitor_tz}) {
 function sendVisitorExpired(priv, startDate) {
   const email = priv.vEmail;
   if (!email) return;
-  const first = String(priv.vName || 'there').split(' ')[0];
+  const first = greetName(priv.vName);
   const visitorTime = Utilities.formatDate(startDate, priv.vTz || 'UTC', "EEEE, MMMM d 'at' h:mm a");
   const subject = 'Office hours — your requested time has been released';
   const body = [
@@ -886,6 +933,9 @@ function handleDecline(params) {
 
 // ─── RESULT PAGE (shared by cancel / approve / decline) ─────────────
 function resultPage(heading, message, ok) {
+  // Plain text in, escaped here: messages carry visitor-supplied names.
+  heading = escapeHtml(heading);
+  message = escapeHtml(message);
   const accent = ok ? '#1a6b5a' : '#b5704f';
   const html = '<!doctype html><html><head><meta charset="utf-8">' +
     '<title>' + heading + ' — devinstein.me</title>' +

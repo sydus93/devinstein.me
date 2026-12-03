@@ -821,5 +821,12 @@ function copyBio(btn){
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(apply);
 })();
 </script>
+<!-- GoatCounter: cookie-free visit counts (no banner). Skip your own visits: open /#toggle-goatcounter once per browser. -->
+<script>
+window.goatcounter={path:function(){return location.pathname.replace(/index\.html$/,'')||'/'}};
+window.gcEvent=function(p,t){if(window.goatcounter.count)window.goatcounter.count({path:p,title:t,event:true})};
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.protocol.indexOf('http')!==0||(a.host===location.host&&a.pathname.indexOf('/drinkwars')!==0))return;gcEvent('out/'+a.hostname+a.pathname,(a.textContent||'').trim().slice(0,80))},true);
+</script>
+<script data-goatcounter="https://devinstein.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
 </body>
 </html>

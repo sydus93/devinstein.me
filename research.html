@@ -11,10 +11,9 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/vendor/fonts.css">
+<!-- D3 served from our own domain (byte-identical to cdnjs d3 7.9.0); if it still fails, the page lists the papers instead -->
+<script defer src="/vendor/d3.v7.9.0.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i"></script>
 <style>
 /* Devin Stein — Scholarly Identity tokens (sectional night) */
 [data-mode="foolscap"], :root {
@@ -125,11 +124,11 @@ a { color:var(--sectional-blue); text-decoration:none; }
           <a href="index.html#research" style="font-family:var(--sans); font-size:10.5px; font-weight:600; color:var(--fg-1); letter-spacing:.06em; text-transform:uppercase; text-decoration:none; border-bottom:1px solid transparent; cursor:pointer;" data-hover="border-bottom:1px solid var(--sectional-blue);">Research <span class="nav-caret" style="opacity:.45; font-size:8px;">&#9662;</span></a>
           <div class="menu" style="position:absolute; top:100%; left:-12px; padding-top:11px; z-index:140; display:none;">
             <div style="position:relative; min-width:222px; background:color-mix(in srgb, var(--bg-raise) 90%, transparent); backdrop-filter:blur(32px) saturate(1.9) brightness(1.04); -webkit-backdrop-filter:blur(32px) saturate(1.9) brightness(1.04); border:.5px solid color-mix(in srgb, var(--white) 32%, transparent); box-shadow:0 22px 50px rgba(0,0,0,.32), 0 2px 8px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.35); border-radius:13px; padding:6px; overflow:hidden;"><div style="position:absolute; top:0; left:12%; right:12%; height:1px; background:linear-gradient(90deg, transparent, rgba(255,150,200,.5), rgba(170,160,255,.55), rgba(130,210,255,.5), rgba(160,255,220,.45), transparent);"></div><div style="position:absolute; top:1px; left:0; right:0; height:30%; background:linear-gradient(180deg, rgba(255,255,255,.1), transparent); pointer-events:none;"></div>
-              <a href="index.html#research" style="display:block; padding:9px 12px; text-decoration:none; border-radius:8px; position:relative;" data-hover="background:color-mix(in srgb, var(--white) 12%, transparent);">
+              <a href="index.html#research" style="display:block; padding:9px 12px; text-decoration:none; border-radius:8px; position:relative;" data-hover="background:color-mix(in srgb, var(--fg-1) 12%, transparent);">
                 <div style="font-family:var(--sans); font-size:11.5px; font-weight:600; color:var(--fg-1); display:flex; justify-content:space-between; gap:14px;">Papers</div>
                 <div style="font-family:var(--sans); font-size:10px; color:var(--fg-3); letter-spacing:.01em; margin-top:2px;">Published &amp; working papers</div>
               </a>
-              <a href="research.html" style="display:block; padding:9px 12px; text-decoration:none; border-radius:8px; position:relative;" data-hover="background:color-mix(in srgb, var(--white) 12%, transparent);">
+              <a href="research.html" style="display:block; padding:9px 12px; text-decoration:none; border-radius:8px; position:relative;" data-hover="background:color-mix(in srgb, var(--fg-1) 12%, transparent);">
                 <div style="font-family:var(--sans); font-size:11.5px; font-weight:600; color:var(--fg-1); display:flex; justify-content:space-between; gap:14px;">Research Map <span style="color:var(--sectional-blue); font-family:var(--mono); font-size:10px;">&nearr;</span></div>
                 <div style="font-family:var(--sans); font-size:10px; color:var(--fg-3); letter-spacing:.01em; margin-top:2px;">Interactive constellation</div>
               </a>
@@ -141,11 +140,11 @@ a { color:var(--sectional-blue); text-decoration:none; }
           <a href="index.html#teaching" style="font-family:var(--sans); font-size:10.5px; font-weight:600; color:var(--fg-1); letter-spacing:.06em; text-transform:uppercase; text-decoration:none; border-bottom:1px solid transparent; cursor:pointer;" data-hover="border-bottom:1px solid var(--sectional-blue);">Teaching <span class="nav-caret" style="opacity:.45; font-size:8px;">&#9662;</span></a>
           <div class="menu" style="position:absolute; top:100%; left:-12px; padding-top:11px; z-index:140; display:none;">
             <div style="position:relative; min-width:222px; background:color-mix(in srgb, var(--bg-raise) 90%, transparent); backdrop-filter:blur(32px) saturate(1.9) brightness(1.04); -webkit-backdrop-filter:blur(32px) saturate(1.9) brightness(1.04); border:.5px solid color-mix(in srgb, var(--white) 32%, transparent); box-shadow:0 22px 50px rgba(0,0,0,.32), 0 2px 8px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.35); border-radius:13px; padding:6px; overflow:hidden;"><div style="position:absolute; top:0; left:12%; right:12%; height:1px; background:linear-gradient(90deg, transparent, rgba(255,150,200,.5), rgba(170,160,255,.55), rgba(130,210,255,.5), rgba(160,255,220,.45), transparent);"></div><div style="position:absolute; top:1px; left:0; right:0; height:30%; background:linear-gradient(180deg, rgba(255,255,255,.1), transparent); pointer-events:none;"></div>
-              <a href="schedule.html" style="display:block; padding:9px 12px; text-decoration:none; border-radius:8px; position:relative;" data-hover="background:color-mix(in srgb, var(--white) 12%, transparent);">
+              <a href="schedule.html" style="display:block; padding:9px 12px; text-decoration:none; border-radius:8px; position:relative;" data-hover="background:color-mix(in srgb, var(--fg-1) 12%, transparent);">
                 <div style="font-family:var(--sans); font-size:11.5px; font-weight:600; color:var(--fg-1); display:flex; justify-content:space-between; gap:14px;">Schedule <span style="color:var(--sectional-blue); font-family:var(--mono); font-size:10px;">&nearr;</span></div>
                 <div style="font-family:var(--sans); font-size:10px; color:var(--fg-3); letter-spacing:.01em; margin-top:2px;">Office hours &amp; meetings</div>
               </a>
-              <a href="https://devinstein.me/drinkwars/" target="_blank" rel="noopener" style="display:block; padding:9px 12px; text-decoration:none; border-radius:8px; position:relative;" data-hover="background:color-mix(in srgb, var(--white) 12%, transparent);">
+              <a href="https://devinstein.me/drinkwars/" target="_blank" rel="noopener" style="display:block; padding:9px 12px; text-decoration:none; border-radius:8px; position:relative;" data-hover="background:color-mix(in srgb, var(--fg-1) 12%, transparent);">
                 <div style="font-family:var(--sans); font-size:11.5px; font-weight:600; color:var(--fg-1); display:flex; justify-content:space-between; gap:14px;">Drink Wars <span style="color:var(--sectional-blue); font-family:var(--mono); font-size:10px;">&nearr;</span></div>
                 <div style="font-family:var(--sans); font-size:10px; color:var(--fg-3); letter-spacing:.01em; margin-top:2px;">Craft-beverage strategy sim</div>
               </a>
@@ -190,6 +189,7 @@ a { color:var(--sectional-blue); text-decoration:none; }
       </div>
       <svg id="rc-svg" style="display:block; position:relative; z-index:1; overflow:visible;"></svg>
     </div>
+    <noscript><p style="font-family:var(--serif); font-style:italic; color:var(--fg-2); margin:1rem 0;">The research map needs JavaScript. The full list of papers is on the <a href="index.html#research">home page</a>.</p></noscript>
 
     <!-- detail panel -->
     <div id="rc-panel" style="display:none;"></div>
@@ -236,52 +236,55 @@ var FILTERS = {
 };
 
 // ===== Projects (real data; updated 2026-12-06: omj accepted, steam under review) =====
+// label = the node's name on the map: the paper's THEORETICAL idea, not its setting (1-3 plain words; edit freely).
+// title = exact paper title (as on index.html where listed there), shown when the node is clicked (null = withheld for blind review).
+// Never change id: analytics events key on paper/<id>.
 var PROJECTS = [
-  { id:'fire1', label:'Distributed Knowledge', status:'published', venue:'AMJ', year:2025,
+  { id:'fire1', label:'Community Organizing', title:'Distributed Knowledge and the Creation of Public Value', status:'published', venue:'AMJ', year:2025,
     summary:'Community fire-prevention plans activate distributed local knowledge across organizational hierarchies, reducing wildfire property losses. Cross-level collaboration roughly doubles the effect of planning alone.',
-    coauthors:'Stein & Minniti', url:'https://doi.org/10.5465/amj.2023.0425',
+    coauthors:'Stein & Minniti', url:'https://doi.org/10.5465/amj.2022.1331',
     themes:['governance','environment','community','knowledge','entrepreneurship','strategy'], methods:['panel','iv','gis','archival','case_study'], theories:['Ostrom','Polycentricity','Stakeholder','NIE','Complexity'] },
-  { id:'omj', label:'Dying Before Orbit', status:'accepted', venue:'OMJ', year:null,
-    summary:'Dying Before Orbit: The Time-to-Credibility Gap and Venture Death in NewSpace. Ventures in milestone-gated settings die when the time needed to produce the next credible signal outruns the slack that keeps them alive; managerial capabilities explain who closes the gap.',
+  { id:'omj', label:'New Venture Failure', title:'Dying Before Orbit: The Time-to-Credibility Gap and Venture Death in NewSpace', status:'accepted', venue:'OMJ', year:null,
+    summary:'Ventures in milestone-gated settings die when the time needed to produce the next credible signal outruns the slack that keeps them alive; managerial capabilities explain who closes the gap.',
     coauthors:'Martin, Han & Stein', url:null,
     themes:['entrepreneurship','strategy'], methods:['case_study'], theories:['Complexity'] },
-  { id:'steam', label:'Crowdsourced Development', status:'review', venue:'SMJ', year:null,
+  { id:'steam', label:'Community Self-Governance', title:null, status:'review', venue:'SMJ', year:null,
     summary:'[Title withheld for blind review] — Governing crowdsourced product development: who governs the user community during development shapes the self-governing capacity and demand that remain after release.',
     coauthors:'Wei & Stein', url:null,
     themes:['governance','community','strategy','entrepreneurship'], methods:['panel'], theories:['NIE','TCE','Ostrom'] },
-  { id:'fire2', label:'Organizational Mixes', status:'rr', venue:'SMJ', year:null,
+  { id:'fire2', label:'Organizational Diversity', title:null, status:'rr', venue:'SMJ', year:null,
     summary:'[Title withheld for blind review] — Organizational diversity reduces wildfire property damage through task specialization. Instrumented via distance-to-MSA; government funding amplifies the diversity effect.',
     coauthors:'Koppl, Minniti & Stein', url:null,
     themes:['governance','environment','community','strategy'], methods:['panel','iv','gis'], theories:['Polycentricity','NIE','Stakeholder','Ostrom','Complexity'] },
-  { id:'hiv', label:'HIV / Brazil', status:'wp', venue:null, year:null,
-    summary:'Religious stigma suppresses HIV case detection; political alignment improves mandate implementation. Refocusing on detection mechanisms after AMJ rejection; targeting Management Science.',
+  { id:'hiv', label:'Stigma & Alignment', title:'Stigma, Alignment, and Public Health Policy in Brazil', status:'wp', venue:null, year:null,
+    summary:'Religious stigma suppresses HIV case detection; political alignment improves mandate implementation.',
     coauthors:'Minniti, Rodriguez & Stein', url:null,
     themes:['health','governance','community'], methods:['panel'], theories:['NIE','Stakeholder','Ostrom','Polycentricity'] },
-  { id:'jbv_si', label:'Entrepreneurial Ecosystems', status:'rr', venue:'JBV SI', year:null,
+  { id:'jbv_si', label:'Knowledge Commons', title:null, status:'rr', venue:'JBV SI', year:null,
     summary:'[Title withheld for blind review] — Successful entrepreneurial ecosystems transform distributed knowledge from public good into excludable club good through boundary mechanisms, reciprocity norms, coordination rituals, and failure tolerance.',
     coauthors:'Stein & Minniti', url:null,
     themes:['entrepreneurship','community','knowledge','governance'], methods:['case_study','archival'], theories:['Ostrom','Property Rights','NIE','Stakeholder','Complexity'] },
-  { id:'hybrid', label:'Hybridity', status:'wp', venue:null, year:null,
+  { id:'hybrid', label:'Systemic Search', title:'Enabling Systemic Search Through Interorganizational Hybridity', status:'wp', venue:null, year:null,
     summary:'Conceptual paper theorizing how interorganizational hybridity enables systemic search across heterogeneous knowledge domains, connecting organizational diversity to problem-solving under complexity.',
     coauthors:'Koppl, Minniti & Stein', url:null,
     themes:['governance','strategy','knowledge'], methods:[], theories:['Complexity','NIE','Stakeholder'] },
-  { id:'fire3', label:'Know Thy Neighbor', status:'wp', venue:null, year:null,
+  { id:'fire3', label:'Knowledge Spillovers', title:'Know Thy Neighbor: Community Organizing and Knowledge Spillovers', status:'wp', venue:null, year:null,
     summary:'Final dissertation chapter. Extends Distributed Knowledge by examining how community organizing generates knowledge spillovers across neighboring communities. BCERC proceedings (Top 40 Paper, 2024).',
     coauthors:'Stein & Minniti', url:null,
     themes:['community','entrepreneurship','knowledge','environment'], methods:['panel','gis','survival'], theories:['Ostrom','Polycentricity','Stakeholder'] },
-  { id:'resalloc', label:'Scaling Without Hierarchy', status:'wp', venue:null, year:null,
+  { id:'resalloc', label:'Governance Misallocation', title:'Scaling Without Hierarchy: Governing Collective Action Across Organizational Boundaries', status:'wp', venue:null, year:null,
     summary:'When governance capacity is scarce, allocation follows observable salience (fire size) rather than institutional complexity (jurisdictional fragmentation) — producing systematic misallocation that concentrates penalties in the most governance-dependent environments.',
     coauthors:'Stein', url:null,
     themes:['governance','environment','strategy'], methods:['panel','iv','survival','gis'], theories:['TCE','Polycentricity','Ostrom','NIE','Stakeholder'] },
-  { id:'water', label:'Water Rights', status:'wp', venue:null, year:null,
+  { id:'water', label:'Property Rights Innovation', title:'Whisky is for Drinking, Water is for Fighting Over: Stakeholder Dynamics and Property Rights Innovations', status:'wp', venue:null, year:null,
     summary:'Novel property rights (environmental water) enter fragmented river basins through strategic positioning that minimizes interference with incumbents. But scaling requires the very concentration that blocks entry — a paradox.',
     coauthors:'Stein, Dean & Minniti', url:null,
     themes:['environment','governance','entrepreneurship'], methods:['panel','gis'], theories:['Property Rights','NIE','Ostrom','Stakeholder'] },
-  { id:'vc', label:'VC & Disasters', status:'wp', venue:null, year:null,
+  { id:'vc', label:'Investor Composition', title:'Venture Capital Composition Under Natural Disaster Exposure', status:'wp', venue:null, year:null,
     summary:'Natural disasters deter new VC investors from entering (composition effect), but total capital is unaffected — disasters reshape who invests, not how much. Shared disaster exposure buffers the deterrence effect.',
     coauthors:'Han, Lee & Stein', url:null,
     themes:['entrepreneurship','environment','strategy'], methods:['panel','iv','gis','survival'], theories:['NIE','Stakeholder'] },
-  { id:'ski', label:'Ski Industry', status:'wp', venue:null, year:null,
+  { id:'ski', label:'Portfolio Hedging', title:'Adapting Together: Portfolio Consolidation and Climate Adaptation in the Ski Industry', status:'wp', venue:null, year:null,
     summary:'Portfolio consolidation enables geographic hedging — building climate-diverse resort portfolios and spreading investment. Climate-diverse portfolios allocate capital more evenly, buffering exposure to snowfall volatility.',
     coauthors:'Stein', url:null,
     themes:['governance','environment','strategy','entrepreneurship'], methods:['panel','gis','survival'], theories:['TCE','Property Rights','Complexity'] },
@@ -359,7 +362,7 @@ function renderPanel(){
     '<div style="position:absolute; left:0; top:0; bottom:0; width:3px; background:'+meta.color+';"></div>'+
     '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem;">'+
       '<div><div style="font-family:var(--mono); font-size:10px; color:'+meta.color+'; letter-spacing:.04em; text-transform:uppercase; font-weight:500; margin-bottom:5px;">'+statusLine+'</div>'+
-      '<div style="font-family:var(--display-roman); font-size:1.45rem; color:var(--ink); margin-bottom:3px; letter-spacing:.005em;">'+sel.label+'</div>'+
+      '<div style="font-family:var(--display-roman); font-size:1.45rem; color:var(--ink); margin-bottom:3px; letter-spacing:.005em;">'+(sel.title||sel.label)+'</div>'+
       '<div style="font-family:var(--sans); font-size:12px; color:var(--fg-3); margin-bottom:.7rem;">'+sel.coauthors+'</div></div>'+
       '<button id="rc-close" style="background:none; border:.5px solid var(--rule); font-family:var(--mono); font-size:11px; color:var(--fg-3); padding:.25rem .55rem; cursor:pointer; flex-shrink:0;">&times;</button>'+
     '</div>'+
@@ -430,9 +433,32 @@ function maybeBuild(){
   if (built || !d3ready || !window.d3 || !svgEl || !dims) return;
   built = true; buildGraph();
 }
-function waitForD3(){ if (window.d3){ d3ready=true; maybeBuild(); return; } setTimeout(waitForD3, 60); }
+function waitForD3(){
+  if (window.d3){ d3ready=true; maybeBuild(); return; }
+  if ((waitForD3.t = (waitForD3.t||0) + 60) > 8000) return renderFallback();   // D3 never arrived: list the papers instead
+  setTimeout(waitForD3, 60);
+}
+// Plain list of the papers, shown if the map cannot be drawn (script blocked, or a drawing error).
+function renderFallback(){
+  if (renderFallback.done) return; renderFallback.done = true;
+  if (sim) sim.stop(); cancelAnimationFrame(_floatFrame);
+  svgEl.parentNode.style.display = 'none';
+  document.getElementById('rc-filters').style.display = 'none';
+  var order = Object.keys(STATUS_META), box = document.createElement('div');
+  box.innerHTML = '<p style="font-family:var(--serif); font-style:italic; font-size:1rem; color:var(--fg-2); margin:.4rem 0 1rem;">The interactive map could not load here, so these are the projects as a list.</p>' +
+    PROJECTS.slice().sort(function(a,b){ return order.indexOf(a.status) - order.indexOf(b.status); }).map(function(p){
+      var m = STATUS_META[p.status];
+      return '<div style="padding:.9rem 0 .9rem 1rem; border-top:.5px solid var(--rule); border-left:2px solid '+m.color+';">'+
+        '<div style="font-family:var(--mono); font-size:10px; color:'+m.color+'; letter-spacing:.04em; text-transform:uppercase;">'+m.label+(p.venue?' · '+p.venue:'')+(p.year?' · '+p.year:'')+' · '+p.label+'</div>'+
+        '<div style="font-family:var(--serif); font-size:1.1rem; color:var(--ink); margin:3px 0 2px;">'+(p.title||p.label)+'</div>'+
+        '<div style="font-family:var(--sans); font-size:12px; color:var(--fg-3); margin-bottom:.4rem;">'+p.coauthors+'</div>'+
+        '<p style="font-family:var(--serif); font-size:.98rem; color:var(--fg-2); line-height:1.6; max-width:42em;">'+p.summary+'</p></div>';
+    }).join('');
+  containerEl.insertBefore(box, panelEl);
+  document.getElementById('rc-count').textContent = PROJECTS.length + ' projects';
+}
 
-function buildGraph(){ try { _buildGraph(); } catch(e){ console.log('BUILDGRAPH ERROR:', e && e.message, e && e.stack); } }
+function buildGraph(){ try { _buildGraph(); } catch(e){ console.log('BUILDGRAPH ERROR:', e && e.message, e && e.stack); renderFallback(); } }
 function _buildGraph(){
   var d3 = window.d3; if (!d3 || !svgEl) return;
   if (sim) sim.stop();
@@ -487,7 +513,9 @@ function _buildGraph(){
     .force('center', d3.forceCenter(width/2, height/2))
     .force('collision', d3.forceCollide().radius(function(d){return Math.max((NS[d.status]||NS.wp).r+24, d.lw+14);}))
     .force('x', d3.forceX(width/2).strength(0.045))
-    .force('y', d3.forceY(height/2).strength(0.06));
+    .force('y', d3.forceY(height/2).strength(0.06))
+    .force('bounds', function(){ nodes.forEach(function(n){   // keep every node and its label inside the frame (narrow screens)
+      n.x = Math.max(n.lw+12, Math.min(width-n.lw-12, n.x)); n.y = Math.max(28, Math.min(height-50, n.y)); }); });
   sim.stop();
   for (var k=0;k<320;k++) sim.tick();
 

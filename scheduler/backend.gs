@@ -7,7 +7,7 @@
  *
  * Endpoints exposed by the deployed Web App URL:
  *   GET  ?action=availability&date=YYYY-MM-DD&days=N&tz=...     → JSON
- *   GET  ?action=cancel&id=...&t=...                            → HTML page (visitor self-cancel)
+ *   GET  ?action=cancel&id=...&t=...                            → HTML confirm page (visitor self-cancel; POST cancel_confirm does it)
  *   GET  ?action=approve&id=...&t=...                           → HTML page (Devin approves a request)
  *   GET  ?action=decline&id=...&t=...                           → HTML page (Devin declines a request)
  *   POST  body: action=book&name=...&email=...&purpose=...&start=...&end=...
@@ -82,7 +82,7 @@ function doGet(e) {
     const action = (e && e.parameter && e.parameter.action) || '';
     if (action === 'availability') return jsonResponse(handleAvailability(e.parameter));
     if (action === 'month') return jsonResponse(handleMonthAvailability(e.parameter));
-    if (action === 'cancel') return handleCancel(e.parameter);    // returns an HTML page, not JSON
+    if (action === 'cancel') return confirmActionPage('cancel', e.parameter);    // read-only confirm screen
     if (action === 'approve') return confirmActionPage('approve', e.parameter);  // read-only confirm screen
     if (action === 'decline') return confirmActionPage('decline', e.parameter);  // read-only confirm screen
     return jsonResponse({ok: false, error: 'unknown_action'});
@@ -100,6 +100,7 @@ function doPost(e) {
     // Mutating actions arrive via POST from the confirm screen (scanners don't POST).
     if (action === 'approve_confirm') return handleApprove(params);  // performs the action, returns HTML
     if (action === 'decline_confirm') return handleDecline(params);  // performs the action, returns HTML
+    if (action === 'cancel_confirm') return handleCancel(params);    // performs the action, returns HTML
     return jsonResponse({ok: false, error: 'unknown_action'});
   } catch (err) {
     console.error('doPost error:', err);
@@ -660,6 +661,11 @@ function handleCancel(params) {
     return resultPage('Invalid link',
       "This cancellation link isn't valid. To cancel, email " + CONFIG.NOTIFICATION_EMAIL + '.', false);
   }
+  // Serialize so a double-submit removes once and the second press sees "Already cancelled".
+  const lock = LockService.getScriptLock();
+  try { lock.waitLock(15000); }
+  catch (e) { return resultPage('One moment', 'The scheduler is briefly busy — go back and press Cancel once more.', false); }
+  try {
   // Look up the event; if it's gone or already cancelled, say so gracefully.
   let event;
   try {
@@ -686,6 +692,9 @@ function handleCancel(params) {
   return resultPage('Meeting cancelled',
     'Your office-hours meeting on ' + whenMt + ' has been cancelled, and the time is open again. ' +
     'Need a different time? Book at devinstein.me/schedule.', true);
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function sendCancellationNotice(event, whenMt) {
@@ -708,30 +717,33 @@ function sendCancellationNotice(event, whenMt) {
 // (and could fire BOTH at once). So GET only renders a read-only CONFIRM screen;
 // the action happens on the POST that the confirm button submits. Scanners issue
 // GETs but never submit forms, so nothing changes until a human clicks.
+// The visitor's cancel link (action=cancel) uses the same screen and POSTs cancel_confirm.
 
 function confirmActionPage(action, params) {
   const eventId = params.id || '';
   const token = params.t || '';
+  const isCancel = action === 'cancel';
   if (!eventId || !token) return resultPage('Invalid link', 'This link is incomplete.', false);
-  if (!constantTimeEquals(token, actionToken(action, eventId))) {
+  if (!constantTimeEquals(token, isCancel ? cancelToken(eventId) : actionToken(action, eventId))) {
     return resultPage('Invalid link', "This link isn't valid.", false);
   }
   let event;
   try {
     event = Calendar.Events.get(CONFIG.CALENDAR_ID, eventId);
   } catch (err) {
-    return resultPage('Request not found',
-      'This request is no longer on the calendar — it may have been handled already or it expired.', false);
+    event = null;
   }
   if (!event || event.status === 'cancelled') {
-    return resultPage('Request not found',
-      'This request is no longer on the calendar — it may have been handled already or it expired.', false);
+    return isCancel
+      ? resultPage('Already cancelled', 'This meeting is no longer on the calendar — it looks like it was already cancelled.', true)
+      : resultPage('Request not found',
+        'This request is no longer on the calendar — it may have been handled already or it expired.', false);
   }
   const priv = (event.extendedProperties && event.extendedProperties.private) || {};
   const whenMt = (event.start && event.start.dateTime)
     ? Utilities.formatDate(new Date(event.start.dateTime), CONFIG.WORK_TZ, "EEEE, MMMM d 'at' h:mm a z")
     : 'the scheduled time';
-  if (priv.bookingState === 'confirmed') {
+  if (!isCancel && priv.bookingState === 'confirmed') {
     return action === 'approve'
       ? resultPage('Already confirmed', 'You already approved this meeting (' + whenMt + '). It is on your calendar.', true)
       : resultPage('Already confirmed', "You already approved this meeting, so it can't be declined here. To call it off, cancel it from your calendar (the visitor will be notified).", false);
@@ -742,15 +754,17 @@ function confirmActionPage(action, params) {
   const purpose = priv.vPurpose || '';
   const campus = isCampus(priv.vLocation);
   const accent = isApprove ? '#1a6b5a' : '#b5704f';
-  const verb = isApprove ? 'Approve & send invite' : 'Decline request';
-  const heading = isApprove ? 'Approve this request?' : 'Decline this request?';
-  const lead = isApprove
+  const verb = isCancel ? 'Cancel meeting' : isApprove ? 'Approve & send invite' : 'Decline request';
+  const heading = isCancel ? 'Cancel this meeting?' : isApprove ? 'Approve this request?' : 'Decline this request?';
+  const lead = isCancel
+    ? 'This cancels your office-hours meeting with Devin Stein. You and Devin will both be notified, and the time opens up again.'
+    : isApprove
     ? 'Confirm office hours with <strong>' + escapeHtml(name) + '</strong> and send ' + escapeHtml(first) +
       (campus
         ? ' the calendar invite, with your office address as the location. No Meet link is created.'
         : ' the calendar invite and a Google Meet link.')
     : 'Turn down this request from <strong>' + escapeHtml(name) + '</strong>. ' + escapeHtml(first) + ' will get a brief note that you could not fit it in, and the slot reopens.';
-  const postAction = isApprove ? 'approve_confirm' : 'decline_confirm';
+  const postAction = isCancel ? 'cancel_confirm' : isApprove ? 'approve_confirm' : 'decline_confirm';
   const detail =
     '<p style="margin:.2rem 0 .2rem;font-size:1.05rem;color:#1f1d1a"><strong>' + escapeHtml(whenMt) + '</strong></p>' +
     '<p style="margin:.2rem 0 .6rem"><span style="display:inline-block;background:' + (campus ? '#f0e6d8' : '#dff0eb') +

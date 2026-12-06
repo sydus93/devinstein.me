@@ -11,9 +11,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/fonts.css">
 <style>
 /* Devin Stein — Scholarly Identity tokens */
 [data-mode="foolscap"], :root {
@@ -47,11 +45,12 @@ body { background:#1b2027; color:var(--fg-1); font-family:var(--serif); -webkit-
 @keyframes twinkle { 0%,100% { opacity:.12; transform:scale(.7); } 50% { opacity:.9; transform:scale(1.1); } }
 @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
 @keyframes auroraShift { 0% { transform:translate3d(0,0,0) scale(1); } 50% { transform:translate3d(0,-2%,0) scale(1.04); } 100% { transform:translate3d(0,0,0) scale(1); } }
+.sched-input { font-family:var(--serif); font-size:1rem; color:var(--ink); width:100%; padding:.7rem .9rem; border-radius:9px; background:color-mix(in srgb, var(--bg-sink) 42%, transparent); border:.5px solid var(--rule); transition:border-color .2s, box-shadow .2s; }
 .sched-input::placeholder { color:var(--fg-4); font-style:italic; }
 .sched-input:focus { outline:none; border-color:color-mix(in srgb, var(--turquoise) 70%, transparent); box-shadow:0 0 0 3px color-mix(in srgb, var(--turquoise) 18%, transparent), inset 0 1px 0 rgba(255,255,255,.12); }
-/* Mode-safe: --white is #ffffff in day mode, so white-alpha tints (as the text
-   inputs use) vanish on the cream background. Keyed to --rule/--fg-4 instead so
-   the unselected option stays visible in both Foolscap and Sectional. */
+/* Mode-safe: --white is #ffffff in day mode, so white-alpha tints vanish on the cream
+   background. Fields key to --bg-sink/--rule/--fg-4 and glass tints to --fg-1, which
+   are defined per mode, so everything stays visible in both Foolscap and Sectional. */
 .loc-opt { display:flex; align-items:flex-start; gap:.6rem; cursor:pointer; padding:.7rem .85rem; border-radius:9px; background:color-mix(in srgb, var(--bg-sink) 42%, transparent); border:.5px solid var(--rule); transition:border-color .2s, background .2s, box-shadow .2s; }
 .loc-opt:hover { border-color:color-mix(in srgb, var(--turquoise) 55%, transparent); }
 .loc-opt input { appearance:none; -webkit-appearance:none; margin:.18rem 0 0; flex:none; width:14px; height:14px; border-radius:50%; background:transparent; border:1.5px solid var(--fg-4); transition:border-color .2s, box-shadow .2s; }
@@ -62,6 +61,7 @@ body { background:#1b2027; color:var(--fg-1); font-family:var(--serif); -webkit-
 .loc-sub { font-family:var(--sans); font-size:11px; color:var(--fg-3); line-height:1.45; margin-top:2px; }
 .sched-navlink:hover { border-bottom:1px solid var(--turquoise) !important; }
 .cf-turnstile { min-height:65px; }
+.btn-sm { font-family:var(--mono); font-size:10px; color:var(--fg-2); background:none; border:.5px solid var(--rule); border-radius:6px; padding:.3rem .65rem; cursor:pointer; letter-spacing:.04em; }
 [hidden] { display:none !important; }
 
   .navgroup:hover .menu { display:block !important; }
@@ -111,7 +111,7 @@ body { background:#1b2027; color:var(--fg-1); font-family:var(--serif); -webkit-
   /* --- scheduler instrument panel --- */
   .sched-grid{ grid-template-columns:1fr !important; }
   .sched-grid > div:first-child{ border-right:none !important;
-    border-bottom:.5px solid color-mix(in srgb, var(--white) 8%, transparent) !important; }
+    border-bottom:.5px solid color-mix(in srgb, var(--fg-1) 8%, transparent) !important; }
   .sched-grid > div{ min-height:0 !important; }
   .sched-loc{ grid-template-columns:1fr !important; }
 
@@ -148,11 +148,11 @@ body { background:#1b2027; color:var(--fg-1); font-family:var(--serif); -webkit-
           <a href="index.html#research" style="font-family:var(--sans); font-size:10.5px; font-weight:600; color:var(--fg-1); letter-spacing:.06em; text-transform:uppercase; text-decoration:none; border-bottom:1px solid transparent; cursor:pointer;" data-hover="border-bottom:1px solid var(--sectional-blue);">Research <span class="nav-caret" style="opacity:.45; font-size:8px;">&#9662;</span></a>
           <div class="menu" style="position:absolute; top:100%; left:-12px; padding-top:11px; z-index:140; display:none;">
             <div style="position:relative; min-width:222px; background:color-mix(in srgb, var(--bg-raise) 90%, transparent); backdrop-filter:blur(32px) saturate(1.9) brightness(1.04); -webkit-backdrop-filter:blur(32px) saturate(1.9) brightness(1.04); border:.5px solid color-mix(in srgb, var(--white) 32%, transparent); box-shadow:0 22px 50px rgba(0,0,0,.32), 0 2px 8px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.35); border-radius:13px; padding:6px; overflow:hidden;"><div style="position:absolute; top:0; left:12%; right:12%; height:1px; background:linear-gradient(90deg, transparent, rgba(255,150,200,.5), rgba(170,160,255,.55), rgba(130,210,255,.5), rgba(160,255,220,.45), transparent);"></div><div style="position:absolute; top:1px; left:0; right:0; height:30%; background:linear-gradient(180deg, rgba(255,255,255,.1), transparent); pointer-events:none;"></div>
-              <a href="index.html#research" style="display:block; padding:9px 12px; text-decoration:none; border-radius:8px; position:relative;" data-hover="background:color-mix(in srgb, var(--white) 12%, transparent);">
+              <a href="index.html#research" style="display:block; padding:9px 12px; text-decoration:none; border-radius:8px; position:relative;" data-hover="background:color-mix(in srgb, var(--fg-1) 12%, transparent);">
                 <div style="font-family:var(--sans); font-size:11.5px; font-weight:600; color:var(--fg-1); display:flex; justify-content:space-between; gap:14px;">Papers</div>
                 <div style="font-family:var(--sans); font-size:10px; color:var(--fg-3); letter-spacing:.01em; margin-top:2px;">Published &amp; working papers</div>
               </a>
-              <a href="research.html" style="display:block; padding:9px 12px; text-decoration:none; border-radius:8px; position:relative;" data-hover="background:color-mix(in srgb, var(--white) 12%, transparent);">
+              <a href="research.html" style="display:block; padding:9px 12px; text-decoration:none; border-radius:8px; position:relative;" data-hover="background:color-mix(in srgb, var(--fg-1) 12%, transparent);">
                 <div style="font-family:var(--sans); font-size:11.5px; font-weight:600; color:var(--fg-1); display:flex; justify-content:space-between; gap:14px;">Research Map <span style="color:var(--sectional-blue); font-family:var(--mono); font-size:10px;">&nearr;</span></div>
                 <div style="font-family:var(--sans); font-size:10px; color:var(--fg-3); letter-spacing:.01em; margin-top:2px;">Interactive constellation</div>
               </a>
@@ -164,11 +164,11 @@ body { background:#1b2027; color:var(--fg-1); font-family:var(--serif); -webkit-
           <a href="index.html#teaching" style="font-family:var(--sans); font-size:10.5px; font-weight:600; color:var(--fg-1); letter-spacing:.06em; text-transform:uppercase; text-decoration:none; border-bottom:1px solid transparent; cursor:pointer;" data-hover="border-bottom:1px solid var(--sectional-blue);">Teaching <span class="nav-caret" style="opacity:.45; font-size:8px;">&#9662;</span></a>
           <div class="menu" style="position:absolute; top:100%; left:-12px; padding-top:11px; z-index:140; display:none;">
             <div style="position:relative; min-width:222px; background:color-mix(in srgb, var(--bg-raise) 90%, transparent); backdrop-filter:blur(32px) saturate(1.9) brightness(1.04); -webkit-backdrop-filter:blur(32px) saturate(1.9) brightness(1.04); border:.5px solid color-mix(in srgb, var(--white) 32%, transparent); box-shadow:0 22px 50px rgba(0,0,0,.32), 0 2px 8px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.35); border-radius:13px; padding:6px; overflow:hidden;"><div style="position:absolute; top:0; left:12%; right:12%; height:1px; background:linear-gradient(90deg, transparent, rgba(255,150,200,.5), rgba(170,160,255,.55), rgba(130,210,255,.5), rgba(160,255,220,.45), transparent);"></div><div style="position:absolute; top:1px; left:0; right:0; height:30%; background:linear-gradient(180deg, rgba(255,255,255,.1), transparent); pointer-events:none;"></div>
-              <a href="schedule.html" style="display:block; padding:9px 12px; text-decoration:none; border-radius:8px; position:relative;" data-hover="background:color-mix(in srgb, var(--white) 12%, transparent);">
+              <a href="schedule.html" style="display:block; padding:9px 12px; text-decoration:none; border-radius:8px; position:relative;" data-hover="background:color-mix(in srgb, var(--fg-1) 12%, transparent);">
                 <div style="font-family:var(--sans); font-size:11.5px; font-weight:600; color:var(--fg-1); display:flex; justify-content:space-between; gap:14px;">Schedule <span style="color:var(--sectional-blue); font-family:var(--mono); font-size:10px;">&nearr;</span></div>
                 <div style="font-family:var(--sans); font-size:10px; color:var(--fg-3); letter-spacing:.01em; margin-top:2px;">Office hours &amp; meetings</div>
               </a>
-              <a href="https://devinstein.me/drinkwars/" target="_blank" rel="noopener" style="display:block; padding:9px 12px; text-decoration:none; border-radius:8px; position:relative;" data-hover="background:color-mix(in srgb, var(--white) 12%, transparent);">
+              <a href="https://devinstein.me/drinkwars/" target="_blank" rel="noopener" style="display:block; padding:9px 12px; text-decoration:none; border-radius:8px; position:relative;" data-hover="background:color-mix(in srgb, var(--fg-1) 12%, transparent);">
                 <div style="font-family:var(--sans); font-size:11.5px; font-weight:600; color:var(--fg-1); display:flex; justify-content:space-between; gap:14px;">Drink Wars <span style="color:var(--sectional-blue); font-family:var(--mono); font-size:10px;">&nearr;</span></div>
                 <div style="font-family:var(--sans); font-size:10px; color:var(--fg-3); letter-spacing:.01em; margin-top:2px;">Craft-beverage strategy sim</div>
               </a>
@@ -213,7 +213,7 @@ body { background:#1b2027; color:var(--fg-1); font-family:var(--serif); -webkit-
 
         <div class="sched-grid" style="display:grid; grid-template-columns:1.15fr .85fr; gap:0; position:relative; z-index:2;">
           <!-- LEFT — CALENDAR -->
-          <div style="padding:1.6rem 1.7rem; border-right:.5px solid color-mix(in srgb, var(--white) 8%, transparent);">
+          <div style="padding:1.6rem 1.7rem; border-right:.5px solid color-mix(in srgb, var(--fg-1) 8%, transparent);">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem;">
               <div style="display:flex; align-items:baseline; gap:.7rem;">
                 <span style="font-family:var(--mono); font-size:10px; color:var(--fg-4);">01</span>
@@ -226,9 +226,10 @@ body { background:#1b2027; color:var(--fg-1); font-family:var(--serif); -webkit-
             </div>
             <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin-bottom:6px;" id="weekdayHeads"></div>
             <div style="display:flex; flex-direction:column; gap:4px;" id="calGrid"></div>
-            <div style="display:flex; gap:1.1rem; margin-top:1.1rem; padding-top:.9rem; border-top:.5px solid color-mix(in srgb, var(--white) 7%, transparent);">
+            <div style="display:flex; flex-wrap:wrap; gap:.6rem 1.1rem; margin-top:1.1rem; padding-top:.9rem; border-top:.5px solid color-mix(in srgb, var(--fg-1) 8%, transparent);">
               <div style="display:flex; align-items:center; gap:.4rem;"><span style="width:7px; height:7px; border-radius:50%; background:var(--turquoise); box-shadow:0 0 6px 1px color-mix(in srgb, var(--turquoise) 60%, transparent);"></span><span style="font-family:var(--sans); font-size:9.5px; color:var(--fg-3);">Available</span></div>
               <div style="display:flex; align-items:center; gap:.4rem;"><span style="width:7px; height:7px; border-radius:50%; border:1px solid var(--fg-4);"></span><span style="font-family:var(--sans); font-size:9.5px; color:var(--fg-3);">Unavailable</span></div>
+              <div id="monthNote" hidden style="margin-left:auto; font-family:var(--sans); font-size:9.5px; color:var(--fg-3);">Could not check which days are open, so every weekday is shown. <button id="monthRetry" class="btn-sm">Retry</button></div>
             </div>
           </div>
           <!-- RIGHT — TIME RAIL -->
@@ -258,11 +259,11 @@ body { background:#1b2027; color:var(--fg-1); font-family:var(--serif); -webkit-
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem;">
             <div style="display:flex; flex-direction:column; gap:.35rem;">
               <label style="font-family:var(--sans); font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.12em; color:var(--fg-3);">Full name</label>
-              <input class="sched-input" name="name" type="text" autocomplete="name" style="font-family:var(--serif); font-size:1rem; color:var(--ink); background:color-mix(in srgb, var(--white) 6%, transparent); border:.5px solid color-mix(in srgb, var(--white) 14%, transparent); padding:.7rem .9rem; border-radius:9px; box-shadow:inset 0 1px 0 rgba(255,255,255,.08); transition:border-color .2s, box-shadow .2s; width:100%;">
+              <input class="sched-input" name="name" type="text" autocomplete="name">
             </div>
             <div style="display:flex; flex-direction:column; gap:.35rem;">
               <label style="font-family:var(--sans); font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.12em; color:var(--fg-3);">Email</label>
-              <input class="sched-input" name="email" type="email" autocomplete="email" style="font-family:var(--serif); font-size:1rem; color:var(--ink); background:color-mix(in srgb, var(--white) 6%, transparent); border:.5px solid color-mix(in srgb, var(--white) 14%, transparent); padding:.7rem .9rem; border-radius:9px; box-shadow:inset 0 1px 0 rgba(255,255,255,.08); transition:border-color .2s, box-shadow .2s; width:100%;">
+              <input class="sched-input" name="email" type="email" autocomplete="email">
             </div>
           </div>
           <fieldset style="border:0; margin:0 0 1rem; padding:0; display:flex; flex-direction:column; gap:.5rem;">
@@ -286,12 +287,13 @@ body { background:#1b2027; color:var(--fg-1); font-family:var(--serif); -webkit-
           </fieldset>
           <div style="display:flex; flex-direction:column; gap:.35rem; margin-bottom:1rem;">
             <label style="font-family:var(--sans); font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.12em; color:var(--fg-3);">What would you like to discuss?</label>
-            <textarea class="sched-input" name="purpose" placeholder="A sentence or two &mdash; this helps me confirm the right meeting." style="font-family:var(--serif); font-size:1rem; color:var(--ink); background:color-mix(in srgb, var(--white) 6%, transparent); border:.5px solid color-mix(in srgb, var(--white) 14%, transparent); padding:.7rem .9rem; border-radius:9px; box-shadow:inset 0 1px 0 rgba(255,255,255,.08); min-height:84px; resize:vertical; width:100%;"></textarea>
+            <textarea class="sched-input" name="purpose" placeholder="A sentence or two &mdash; this helps me confirm the right meeting." style="min-height:84px; resize:vertical;"></textarea>
           </div>
           <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
-            <div class="cf-turnstile" data-sitekey="0x4AAAAAADMs_XGt9bSo4hVS" data-theme="auto"></div>
-            <button id="submitBtn" type="submit" style="font-family:var(--sans); font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#0e1014; background:linear-gradient(135deg, var(--sectional-blue-2), var(--turquoise)); border:none; padding:.8rem 1.6rem; border-radius:9px; cursor:pointer; box-shadow:0 4px 18px color-mix(in srgb, var(--turquoise) 30%, transparent), inset 0 1px 0 rgba(255,255,255,.3);">Request this time</button>
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAADMs_XGt9bSo4hVS" data-theme="auto" data-callback="turnstileOk" data-error-callback="turnstileFailed"></div>
+            <button id="submitBtn" type="submit" style="font-family:var(--sans); font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--bg); background:linear-gradient(135deg, var(--sectional-blue-2), var(--turquoise)); border:none; padding:.8rem 1.6rem; border-radius:9px; cursor:pointer; box-shadow:0 4px 18px color-mix(in srgb, var(--turquoise) 30%, transparent), inset 0 1px 0 rgba(255,255,255,.3);">Request this time</button>
           </div>
+          <p id="tsNote" hidden style="font-family:var(--sans); font-size:12px; color:var(--fg-2); line-height:1.5; margin-top:.8rem;">The spam check (run by Cloudflare) did not load &mdash; a content blocker or network filter may be stopping it. <button id="tsRetry" type="button" class="btn-sm">Try again</button> or <a href="mailto:devin.stein@colostate.edu?subject=Meeting request" style="color:var(--turquoise);">email me</a> to book.</p>
           <div id="errorMsg" hidden style="font-family:var(--sans); font-size:12.5px; color:var(--accent-terracotta); background:color-mix(in srgb, var(--accent-terracotta) 10%, transparent); border-left:2px solid var(--accent-terracotta); border-radius:0 6px 6px 0; padding:.6rem 1rem; margin-top:1rem;"></div>
           <p style="font-family:var(--sans); font-size:11.5px; color:var(--fg-3); line-height:1.5; margin-top:1rem;">I review each request and confirm by email, usually within a day.</p>
         </form>
@@ -306,9 +308,9 @@ body { background:#1b2027; color:var(--fg-1); font-family:var(--serif); -webkit-
         <h2 id="successHeading" style="font-family:var(--display-roman); font-size:1.9rem; font-weight:400; color:var(--ink); margin-bottom:1rem; line-height:1.12;"></h2>
         <p id="successDetail" style="font-family:var(--serif); font-size:1.05rem; color:var(--fg-1); line-height:1.65; margin-bottom:.7rem; max-width:40em;"></p>
         <p id="successCancel" style="font-family:var(--serif); font-size:.95rem; color:var(--fg-2); line-height:1.6;"></p>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; font-family:var(--mono); font-size:10px; color:var(--fg-4); margin-top:1.4rem; padding-top:1rem; border-top:.5px solid color-mix(in srgb, var(--white) 8%, transparent); letter-spacing:.02em;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; font-family:var(--mono); font-size:10px; color:var(--fg-4); margin-top:1.4rem; padding-top:1rem; border-top:.5px solid color-mix(in srgb, var(--fg-1) 8%, transparent); letter-spacing:.02em;">
           <span id="successMeta"></span>
-          <button id="resetBtn" style="font-family:var(--mono); font-size:10px; color:var(--fg-3); background:none; border:.5px solid color-mix(in srgb, var(--white) 14%, transparent); border-radius:6px; padding:.35rem .7rem; cursor:pointer; letter-spacing:.04em;">Book another &rarr;</button>
+          <button id="resetBtn" class="btn-sm">Book another &rarr;</button>
         </div>
       </div>
     </div>
@@ -316,7 +318,7 @@ body { background:#1b2027; color:var(--fg-1); font-family:var(--serif); -webkit-
     <!-- APPEARANCE — moved below the scheduler and de-emphasized (was top-right of hero) -->
     <div style="margin-top:1.8rem; display:flex; justify-content:center; align-items:center; gap:10px; opacity:.7;">
       <span style="font-family:var(--mono); font-size:9px; letter-spacing:.14em; text-transform:uppercase; color:var(--fg-4);">Appearance</span>
-      <div style="display:flex; gap:2px; padding:3px; border-radius:999px; background:color-mix(in srgb, var(--bg-raise) 40%, transparent); border:.5px solid color-mix(in srgb, var(--white) 8%, transparent);">
+      <div style="display:flex; gap:2px; padding:3px; border-radius:999px; background:color-mix(in srgb, var(--bg-raise) 40%, transparent); border:.5px solid color-mix(in srgb, var(--fg-1) 8%, transparent);">
         <button data-mode-btn="auto" style="font-family:var(--sans); font-size:9.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; padding:4px 11px; border:none; border-radius:999px; cursor:pointer;">Auto</button>
         <button data-mode-btn="day" style="font-family:var(--sans); font-size:9.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; padding:4px 11px; border:none; border-radius:999px; cursor:pointer;">Day</button>
         <button data-mode-btn="night" style="font-family:var(--sans); font-size:9.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; padding:4px 11px; border:none; border-radius:999px; cursor:pointer;">Night</button>
@@ -326,7 +328,6 @@ body { background:#1b2027; color:var(--fg-1); font-family:var(--serif); -webkit-
   </div>
 </div>
 
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script>
 // ===== real backend config (preserved from production schedule.html) =====
 var SCHEDULER_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwb3Sq3wgiCI_u5Of6lHH_zAtyJszipDh0iA3YU_-Cpi93uQLXEP-ospVvKBoKmzAVxBA/exec';
@@ -337,7 +338,7 @@ var rootEl = document.getElementById('root');
 var auroraEl = document.getElementById('aurora');
 var state = {
   modeChoice: 'night', resolvedMode: 'sectional',
-  visitorTz: (Intl.DateTimeFormat().resolvedOptions().timeZone) || 'your timezone',
+  visitorTz: (Intl.DateTimeFormat().resolvedOptions().timeZone) || MT_TZ,
   monthCursor: { y: (new Date()).getFullYear(), m: (new Date()).getMonth() },
   selectedDate: null, selectedSlot: null, slots: [], slotsLoading: false,
   cachedAvailability: {},
@@ -382,6 +383,13 @@ function tzLine(){
 }
 
 // ===== helpers =====
+// Every backend call gets a deadline: a hung request must end in a message, never an endless spinner.
+function fetchJson(url, opts, ms){
+  var ctl = new AbortController(), timer = setTimeout(function(){ ctl.abort(); }, ms);
+  return fetch(url, Object.assign({ signal:ctl.signal }, opts))
+    .then(function(res){ if (!res.ok) throw new Error('http ' + res.status); return res.json(); })
+    .finally(function(){ clearTimeout(timer); });
+}
 function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function fmt(s, opts){ return new Intl.DateTimeFormat('en-US', opts).format(new Date(s)); }
 
@@ -421,7 +429,7 @@ function renderMonth(){
         style += ' background:color-mix(in srgb, var(--turquoise) 88%, transparent); border:1px solid var(--turquoise); cursor:pointer; box-shadow:0 0 18px 1px color-mix(in srgb, var(--turquoise) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.3);';
         numStyle = 'font-family:var(--serif); font-size:1.05rem; font-weight:600; color:#0e1014; font-feature-settings:\'onum\'; line-height:1;';
       } else if (available){
-        style += ' background:color-mix(in srgb, var(--white) 6%, transparent); border:.5px solid '+(isToday?'color-mix(in srgb, var(--topo-brown) 65%, transparent)':'color-mix(in srgb, var(--white) 12%, transparent)')+'; cursor:pointer; box-shadow:inset 0 1px 0 rgba(255,255,255,.1);';
+        style += ' background:color-mix(in srgb, var(--fg-1) 6%, transparent); border:.5px solid '+(isToday?'color-mix(in srgb, var(--topo-brown) 65%, transparent)':'var(--rule)')+'; cursor:pointer; box-shadow:inset 0 1px 0 rgba(255,255,255,.1);';
         numStyle = 'font-family:var(--serif); font-size:1.05rem; font-weight:500; color:var(--ink); font-feature-settings:\'onum\'; line-height:1;';
         dotStyle = 'display:block; width:5px; height:5px; border-radius:50%; background:var(--turquoise); box-shadow:0 0 6px 1px color-mix(in srgb, var(--turquoise) 60%, transparent);';
       } else {
@@ -447,7 +455,7 @@ function renderMonth(){
   });
 }
 function styleArrow(el, dis){
-  el.style.cssText = 'font-family:var(--mono); font-size:15px; width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:color-mix(in srgb, var(--white) 5%, transparent); border:.5px solid color-mix(in srgb, var(--white) 12%, transparent); cursor:'+(dis?'not-allowed':'pointer')+'; color:'+(dis?'var(--fg-4)':'var(--fg-2)')+'; opacity:'+(dis?'.4':'1')+'; box-shadow:inset 0 1px 0 rgba(255,255,255,.08);';
+  el.style.cssText = 'font-family:var(--mono); font-size:15px; width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:color-mix(in srgb, var(--fg-1) 5%, transparent); border:.5px solid var(--rule); cursor:'+(dis?'not-allowed':'pointer')+'; color:'+(dis?'var(--fg-4)':'var(--fg-2)')+'; opacity:'+(dis?'.4':'1')+'; box-shadow:inset 0 1px 0 rgba(255,255,255,.08);';
 }
 document.getElementById('prevMonth').addEventListener('click', function(){ if (this.disabled) return; var d=new Date(state.monthCursor.y, state.monthCursor.m-1, 1); state.monthCursor={y:d.getFullYear(), m:d.getMonth()}; renderMonth(); });
 document.getElementById('nextMonth').addEventListener('click', function(){ if (this.disabled) return; var d=new Date(state.monthCursor.y, state.monthCursor.m+1, 1); state.monthCursor={y:d.getFullYear(), m:d.getMonth()}; renderMonth(); });
@@ -460,9 +468,7 @@ async function fetchAvailability(key){
   url.searchParams.set('date', key);
   url.searchParams.set('days','1');
   url.searchParams.set('tz', state.visitorTz);
-  var res = await fetch(url.toString(), { method:'GET' });
-  if (!res.ok) throw new Error('fetch failed');
-  var json = await res.json();
+  var json = await fetchJson(url.toString(), { method:'GET' }, 20000);
   if (!json.ok) throw new Error(json.error || 'availability error');
   state.cachedAvailability[key] = json.slots || [];
   return state.cachedAvailability[key];
@@ -471,21 +477,20 @@ async function fetchAvailability(key){
 async function fetchMonthAvailability(){
   // One backend call covers the whole horizon; the month map reads slot counts
   // from it to decide which days show the "Available" dot. On failure we keep the
-  // provisional weekday view (monthAvailLoaded stays false).
+  // provisional weekday view (monthAvailLoaded stays false) and say so, with a retry.
+  document.getElementById('monthNote').hidden = true;
   try {
     var url = new URL(SCHEDULER_ENDPOINT);
     url.searchParams.set('action','month');
     url.searchParams.set('date', ymd(new Date()));
     url.searchParams.set('days', String(HORIZON_DAYS + 1));
     url.searchParams.set('tz', state.visitorTz);
-    var res = await fetch(url.toString(), { method:'GET' });
-    if (!res.ok) throw new Error('fetch failed');
-    var json = await res.json();
+    var json = await fetchJson(url.toString(), { method:'GET' }, 25000);
     if (!json.ok) throw new Error(json.error || 'month error');
     state.monthAvail = json.days || {};
     state.monthAvailLoaded = true;
     renderMonth();
-  } catch(e){ /* keep provisional view */ }
+  } catch(e){ if (!state.monthAvailLoaded) document.getElementById('monthNote').hidden = false; }
 }
 
 async function selectDate(key){
@@ -504,11 +509,12 @@ async function selectDate(key){
     renderTimeRail();
   } catch(e){
     if (state.selectedDate !== key) return;
-    rail.innerHTML = '<div style="flex:1; display:flex; align-items:center; justify-content:center; text-align:center; padding:2rem 1rem;"><p style="font-family:var(--serif); font-style:italic; font-size:1rem; color:var(--accent-terracotta); line-height:1.5;">Could not load availability. Please try again.</p></div>';
+    rail.innerHTML = '<div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.8rem; text-align:center; padding:2rem 1rem;"><p style="font-family:var(--serif); font-style:italic; font-size:1rem; color:var(--accent-terracotta); line-height:1.5;">Could not load the open times for this day.</p><button id="railRetry" class="btn-sm">Try again</button><p style="font-family:var(--sans); font-size:11px; color:var(--fg-3);">If it keeps failing, <a href="mailto:devin.stein@colostate.edu?subject=Meeting request" style="color:var(--turquoise);">email me</a>.</p></div>';
+    document.getElementById('railRetry').addEventListener('click', function(){ selectDate(key); });
   }
 }
 function shimmer(){
-  var row = '<div style="height:46px; border-radius:9px; background:linear-gradient(90deg, color-mix(in srgb, var(--white) 4%, transparent), color-mix(in srgb, var(--white) 9%, transparent), color-mix(in srgb, var(--white) 4%, transparent)); background-size:240% 100%; animation:prismDrift 1.6s linear infinite; border:.5px solid color-mix(in srgb, var(--white) 7%, transparent);"></div>';
+  var row = '<div style="height:46px; border-radius:9px; background:linear-gradient(90deg, color-mix(in srgb, var(--fg-1) 4%, transparent), color-mix(in srgb, var(--fg-1) 9%, transparent), color-mix(in srgb, var(--fg-1) 4%, transparent)); background-size:240% 100%; animation:prismDrift 1.6s linear infinite; border:.5px solid color-mix(in srgb, var(--fg-1) 8%, transparent);"></div>';
   return '<div style="display:flex; flex-direction:column; gap:8px;">'+row+row+row+row+row+'</div>';
 }
 function renderTimeRail(){
@@ -521,12 +527,14 @@ function renderTimeRail(){
   var cells = state.slots.map(function(slot, i){
     var vis = fmt(slot.start, { timeZone:state.visitorTz, hour:'numeric', minute:'2-digit', hour12:true });
     var mt = fmt(slot.start, { timeZone:MT_TZ, hour:'numeric', minute:'2-digit', hour12:true });
+    var wdV = fmt(slot.start, { timeZone:state.visitorTz, weekday:'short' });
+    if (wdV !== fmt(slot.start, { timeZone:MT_TZ, weekday:'short' })) vis = wdV + ' ' + vis;  // far-off visitors: this slot falls on another local day
     var sel = state.selectedSlot && state.selectedSlot.start === slot.start;
     var timeColor = sel ? '#0e1014' : 'var(--ink)';
     var mtColor = sel ? 'rgba(14,16,20,.65)' : 'var(--fg-3)';
     var style = sel
       ? slotBase + ' background:color-mix(in srgb, var(--turquoise) 90%, transparent); border:1px solid var(--turquoise); cursor:pointer; box-shadow:0 0 18px 1px color-mix(in srgb, var(--turquoise) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.3);'
-      : slotBase + ' background:color-mix(in srgb, var(--white) 5%, transparent); border:.5px solid color-mix(in srgb, var(--white) 12%, transparent); cursor:pointer; box-shadow:inset 0 1px 0 rgba(255,255,255,.1);';
+      : slotBase + ' background:color-mix(in srgb, var(--fg-1) 5%, transparent); border:.5px solid var(--rule); cursor:pointer; box-shadow:inset 0 1px 0 rgba(255,255,255,.1);';
     var mtHtml = (vis !== mt) ? '<span style="font-family:var(--sans); font-size:9px; color:'+mtColor+'; letter-spacing:.03em; position:relative; z-index:1;">'+mt+' MT</span>' : '';
     return '<button data-slot="'+i+'" style="'+style+'">'+
       '<span style="position:absolute; top:0; left:0; right:0; height:50%; border-radius:9px 9px 0 0; background:linear-gradient(180deg, rgba(255,255,255,.1), transparent); pointer-events:none;"></span>'+
@@ -552,6 +560,7 @@ function selectSlot(slot){
 // ===== submit (real backend contract) =====
 document.getElementById('bookForm').addEventListener('submit', async function(e){
   e.preventDefault();
+  if (state.submitting) return;  // double-click / double-Enter guard
   document.getElementById('errorMsg').hidden = true;
   var submitBtn = document.getElementById('submitBtn');
   var form = e.target;
@@ -566,16 +575,16 @@ document.getElementById('bookForm').addEventListener('submit', async function(e)
   if (!name || !email) return showError('Please fill in your name and email.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError('That email address looks off — please double-check.');
   if (!purpose) return showError("Please add a sentence about what you'd like to discuss.");
-  if (!turnstileToken) return showError('Please complete the spam check.');
+  if (!turnstileToken) return showError(window.turnstile ? 'Please complete the spam check.' : 'The spam check has not loaded yet. See the note above, or email me to book.');
   if (!state.selectedSlot) return showError('Please pick a time slot.');
 
-  submitBtn.disabled = true; submitBtn.textContent = 'Sending…';
+  state.submitting = true; submitBtn.disabled = true; submitBtn.textContent = 'Sending…';
   try {
     var body = new URLSearchParams({ action:'book', name:name, email:email, purpose:purpose, location:locChoice,
       start:state.selectedSlot.start, end:state.selectedSlot.end, visitor_tz:state.visitorTz, turnstile_token:turnstileToken });
-    var res = await fetch(SCHEDULER_ENDPOINT, { method:'POST', body:body });
-    var json = await res.json();
+    var json = await fetchJson(SCHEDULER_ENDPOINT, { method:'POST', body:body }, 45000);
     if (!json.ok){
+      state.cachedAvailability = {};  // e.g. slot_taken: the next date click refetches fresh times
       showError(formatError(json.error));
       submitBtn.disabled = false; submitBtn.textContent = 'Request this time';
       try { window.turnstile && window.turnstile.reset(); } catch(e){}
@@ -583,11 +592,27 @@ document.getElementById('bookForm').addEventListener('submit', async function(e)
     }
     showSuccess(json, { name:name, email:email, location:locChoice });
   } catch(err){
-    showError('Something went wrong on our end. Please try again, or email me directly.');
+    state.cachedAvailability = {};  // the slot may now be held; refetch rather than trust the cache
+    showError(err && err.name === 'AbortError'
+      ? 'No answer from the scheduler after 45 seconds. Your request may still have reached me, so please check your inbox for my email before trying again. If nothing arrives within a few minutes, try again or email me.'
+      : 'Something went wrong on our end. Please try again, or email me directly.');
     submitBtn.disabled = false; submitBtn.textContent = 'Request this time';
     try { window.turnstile && window.turnstile.reset(); } catch(e){}
-  }
+  } finally { state.submitting = false; }
 });
+// Turnstile is a third-party script: if it is blocked or never arrives, say so instead of
+// leaving an invisible spam check that silently blocks every request.
+function turnstileFailed(){ document.getElementById('tsNote').hidden = false; }
+function turnstileOk(){ document.getElementById('tsNote').hidden = true; }
+setTimeout(function(){ if (!window.turnstile) turnstileFailed(); }, 10000);
+document.getElementById('tsRetry').addEventListener('click', function(){
+  turnstileOk();
+  if (window.turnstile){ try { window.turnstile.reset(); } catch(e){} return; }
+  var s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js'; s.async = true; s.onerror = turnstileFailed;
+  document.body.appendChild(s);
+  setTimeout(function(){ if (!window.turnstile) turnstileFailed(); }, 10000);
+});
+document.getElementById('monthRetry').addEventListener('click', fetchMonthAvailability);
 function showError(msg){ var el = document.getElementById('errorMsg'); el.textContent = msg; el.hidden = false; }
 function formatError(code){
   switch(code){
@@ -650,7 +675,7 @@ document.getElementById('resetBtn').addEventListener('click', function(){
 });
 function noDateBlock(){
   return '<div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:.8rem; padding:2rem 1rem;">'+
-    '<div style="width:46px; height:46px; border-radius:50%; border:.5px solid color-mix(in srgb, var(--white) 14%, transparent); display:flex; align-items:center; justify-content:center; background:color-mix(in srgb, var(--white) 4%, transparent); box-shadow:inset 0 1px 0 rgba(255,255,255,.14);">'+
+    '<div style="width:46px; height:46px; border-radius:50%; border:.5px solid var(--rule); display:flex; align-items:center; justify-content:center; background:color-mix(in srgb, var(--fg-1) 4%, transparent); box-shadow:inset 0 1px 0 rgba(255,255,255,.14);">'+
     '<span style="font-family:var(--mono); font-size:18px; color:var(--turquoise);">&#8728;</span></div>'+
     '<p style="font-family:var(--serif); font-style:italic; font-size:1rem; color:var(--fg-3); line-height:1.5; max-width:18em;">Choose a date on the chart to reveal the open times for that day.</p></div>';
 }
@@ -671,6 +696,7 @@ function noDateBlock(){
   document.getElementById('timeRail').innerHTML = noDateBlock();
 })();
 </script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer onerror="turnstileFailed()"></script>
 <script>
 document.querySelectorAll('[data-hover]').forEach(function(el){
   var h = el.getAttribute('data-hover');

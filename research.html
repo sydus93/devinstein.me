@@ -209,6 +209,7 @@ var P = { bg:'#16181d', raise:'#1d2027', ink:'#f4ecd8', fg1:'#e8e0cc', fg2:'#b8b
 
 var STATUS_META = {
   published: { label:'Published', color:'#8aae6e' },
+  accepted:  { label:'Forthcoming', color:'#8aae6e' },
   rr:        { label:'R&R', color:'#c89858' },
   review:    { label:'Under Review', color:'#5fb8c4' },
   wp:        { label:'Working Paper', color:'#c98a68' },
@@ -216,6 +217,7 @@ var STATUS_META = {
 };
 var NODE_STYLE = {
   published: { r:21, ringWidth:3,   fillOpacity:1, strokeOpacity:1,    dash:'none', glow:true,  innerDot:false },
+  accepted:  { r:19, ringWidth:3,   fillOpacity:1, strokeOpacity:1,    dash:'none', glow:true,  innerDot:false },
   rr:        { r:16, ringWidth:2.5, fillOpacity:0, strokeOpacity:0.9,  dash:'none', glow:true,  innerDot:true },
   review:    { r:15, ringWidth:2,   fillOpacity:0, strokeOpacity:0.8,  dash:'none', glow:false, innerDot:true },
   wp:        { r:13, ringWidth:1.6, fillOpacity:0, strokeOpacity:0.55, dash:'4,3',  glow:false, innerDot:true },
@@ -233,12 +235,20 @@ var FILTERS = {
     {id:'Property Rights',label:'Property Rights'},{id:'Complexity',label:'Complexity'},{id:'Stakeholder',label:'Stakeholder'} ]},
 };
 
-// ===== Projects (real data; jbv_si flipped review -> rr) =====
+// ===== Projects (real data; updated 2026-12-06: omj accepted, steam under review) =====
 var PROJECTS = [
   { id:'fire1', label:'Distributed Knowledge', status:'published', venue:'AMJ', year:2025,
     summary:'Community fire-prevention plans activate distributed local knowledge across organizational hierarchies, reducing wildfire property losses. Cross-level collaboration roughly doubles the effect of planning alone.',
     coauthors:'Stein & Minniti', url:'https://doi.org/10.5465/amj.2023.0425',
     themes:['governance','environment','community','knowledge','entrepreneurship','strategy'], methods:['panel','iv','gis','archival','case_study'], theories:['Ostrom','Polycentricity','Stakeholder','NIE','Complexity'] },
+  { id:'omj', label:'Dying Before Orbit', status:'accepted', venue:'OMJ', year:null,
+    summary:'Dying Before Orbit: The Time-to-Credibility Gap and Venture Death in NewSpace. Ventures in milestone-gated settings die when the time needed to produce the next credible signal outruns the slack that keeps them alive; managerial capabilities explain who closes the gap.',
+    coauthors:'Martin, Han & Stein', url:null,
+    themes:['entrepreneurship','strategy'], methods:['case_study'], theories:['Complexity'] },
+  { id:'steam', label:'Crowdsourced Development', status:'review', venue:'SMJ', year:null,
+    summary:'[Title withheld for blind review] — Governing crowdsourced product development: who governs the user community during development shapes the self-governing capacity and demand that remain after release.',
+    coauthors:'Wei & Stein', url:null,
+    themes:['governance','community','strategy','entrepreneurship'], methods:['panel'], theories:['NIE','TCE','Ostrom'] },
   { id:'fire2', label:'Organizational Mixes', status:'rr', venue:'SMJ', year:null,
     summary:'[Title withheld for blind review] — Organizational diversity reduces wildfire property damage through task specialization. Instrumented via distance-to-MSA; government funding amplifies the diversity effect.',
     coauthors:'Koppl, Minniti & Stein', url:null,
@@ -434,7 +444,7 @@ function _buildGraph(){
   svg.attr('width', width).attr('height', height);
 
   var defs = svg.append('defs');
-  ['published','rr'].forEach(function(status){
+  ['published','accepted','rr'].forEach(function(status){
     var color = SM[status].color;
     var f = defs.append('filter').attr('id','glow-'+status).attr('x','-60%').attr('y','-60%').attr('width','220%').attr('height','220%');
     f.append('feGaussianBlur').attr('in','SourceGraphic').attr('stdDeviation', status==='published'?6:4).attr('result','b');
